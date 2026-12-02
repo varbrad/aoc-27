@@ -10,31 +10,31 @@ const padded = String(day).padStart(2, "0");
 const dayDir = `${import.meta.dir}/../src/days/day${padded}`;
 
 const templates: Record<string, string> = {
-  "index.ts": `import { lines } from "../../utils";
+  "index.ts": `import { lines } from '../../utils'
 
-export function part1(input: string) {
-  return lines(input).length;
+export const part1 = (input: string) => {
+  return lines(input).length
 }
 
-export function part2(input: string) {
-  return undefined;
+export const part2 = (input: string) => {
+  return undefined
 }
 `,
-  "index.test.ts": `import { describe, expect, test } from "bun:test";
-import { part1, part2 } from ".";
+  "index.test.ts": `import { describe, expect, test } from 'bun:test'
+import { part1, part2 } from '.'
 
 const example = \`
-\`.trim();
+\`.trim()
 
-describe("day ${padded}", () => {
-  test("part 1", () => {
-    expect(part1(example)).toBe(0);
-  });
+describe('day ${padded}', () => {
+  test('part 1', () => {
+    expect(part1(example)).toBe(0)
+  })
 
-  test.todo("part 2", () => {
-    expect(part2(example)).toBe(0);
-  });
-});
+  test.todo('part 2', () => {
+    expect(part2(example)).toBe(0)
+  })
+})
 `,
 };
 
