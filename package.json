@@ -1,0 +1,14 @@
+{
+  "name": "aoc-27",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun scripts/run.ts",
+    "scaffold": "bun scripts/scaffold.ts",
+    "check": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/bun": "latest"
+  }
+}
