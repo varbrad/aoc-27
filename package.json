@@ -5,7 +5,7 @@
   "scripts": {
     "start": "bun scripts/run.ts",
     "scaffold": "bun scripts/scaffold.ts",
-    "check": "biome check --write ."
+    "lint": "biome check --write ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
