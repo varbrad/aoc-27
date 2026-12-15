@@ -18,3 +18,5 @@ export const chunk = <T>(arr: T[], size: number): T[][] => {
 }
 
 export const sum = (a: number, b: number) => a + b
+
+export const identity = <T>(a: T): T => a

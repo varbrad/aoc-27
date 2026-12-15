@@ -1,4 +1,4 @@
-import { lines } from '../../utils'
+import { identity } from '../../utils'
 
 type Operator =
   | { op: 'append'; value: number }
@@ -50,57 +50,50 @@ const applyOp = (operator: Operator, v: number): number => {
   }
 }
 
-export const part1 = (input: string) => {
+const solve = <T>(
+  input: string,
+  settings: {
+    init: T
+    precheck?: (state: T) => boolean
+    toValue: (state: T) => number
+    toT: (v: number, last: T) => T
+    cacheSkip?: boolean
+  },
+) => {
   const ops = toOperators(input)
 
   const nSet = new Set<number>()
-  const states = [{ ops: 0, value: 0 }]
-
-  while (states.length > 0) {
-    // Take the last state
-    const lastState = states.pop()
-    if (!lastState) break
-
-    // Have we already done 3 ops? If so, skip
-    if (lastState.ops >= 3) continue
-
-    // Otherwise, lets perform the op for each button
-    for (const op of ops) {
-      const next = applyOp(op, lastState.value)
-      // If next is already in the set, ignore it (we've already seen it before)
-      // if (nSet.has(next)) continue
-      nSet.add(next)
-      // Otherwise we have a new value! Add it to the states
-      states.push({ ops: lastState.ops + 1, value: next })
-    }
-  }
-
-  const uniques = nSet.values().reduce((acc, cur) => acc + cur, 0)
-  return uniques
-}
-
-export const part2 = (input: string) => {
-  const ops = toOperators(input)
-
-  const nSet = new Set<number>()
-  const states = [0]
+  const states: T[] = [settings.init]
 
   while (states.length > 0) {
     // Take the last state
     const lastState = states.pop()
     if (lastState === undefined) break
 
+    if (settings.precheck?.(lastState)) continue
+
     // Otherwise, lets perform the op for each button
     for (const op of ops) {
-      const next = applyOp(op, lastState)
-      // If value in cache, or is above 9999, then just continue (we can't proceed)
-      if (next > 9999 || nSet.has(next)) continue
-      // Otherwise we have a new value! Add it to the states
+      const next = applyOp(op, settings.toValue(lastState))
+      if (next > 9999) continue
+      if (settings.cacheSkip && nSet.has(next)) continue
       nSet.add(next)
-      states.push(next)
+      // Otherwise we have a new value! Add it to the states
+      states.push(settings.toT?.(next, lastState))
     }
   }
 
   const uniques = nSet.values().reduce((acc, cur) => acc + cur, 0)
   return uniques
 }
+
+export const part1 = (input: string) =>
+  solve(input, {
+    init: { n: 0, v: 0 },
+    precheck: (i) => i.n >= 3,
+    toT: (v, last) => ({ n: last.n + 1, v }),
+    toValue: (i) => i.v,
+  })
+
+export const part2 = (input: string) =>
+  solve(input, { init: 0, toT: identity, toValue: identity, cacheSkip: true })
