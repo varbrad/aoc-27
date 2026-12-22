@@ -1,5 +1,3 @@
-import { lines } from '../../utils'
-
 type Grid = Map<number, Set<number>>
 
 const parse = (input: string): Grid => {
@@ -9,7 +7,10 @@ const parse = (input: string): Grid => {
     .map((n) => n.trim())
   const grid: Grid = new Map()
   rows.forEach((line) => {
-    const [, a, b] = /(\d+)-(.+)/.exec(line)
+    const result = /(\d+)-(.+)/.exec(line)
+    if (!result) throw new Error()
+    const a = result.at(1)
+    const b = result.at(2)
     const poleA = Number(a)
     const toPoles = String(b).trim().split(',').map(Number)
     toPoles.forEach((poleB) => {
@@ -24,48 +25,54 @@ const parse = (input: string): Grid => {
   return grid
 }
 
-export const part1 = (input: string) => {
-  const grid = parse(input)
+const toLayout = (grid: Grid): number[][] => {
+  const placed = new Set<number>()
+  const connections = (id: number) => grid.get(id) ?? new Set<number>()
+  const isCorner = (id: number) => connections(id).size === 2
 
-  const openList = Array.from(grid.keys())
-  const depthMap = new Map<number, number>()
-
-  let depth = 0
-  while (openList.length > 0) {
-    // Loop thru the openList and find all `i+1` connectors
-    for (let j = openList.length - 1; j >= 0; --j) {
-      const value = openList[j]
-      if (value === undefined) continue
-
-      // Get neighbour depths
-      const ns = Array.from(grid.get(value) ?? []).map((id) => depthMap.get(id) ?? -1)
-      if (depth === 0) {
-        if (ns.length !== 4) {
-          depthMap.set(value, 1)
-          openList.splice(j, 1)
-        }
-      } else {
-        const isAtDepth = ns.some((v) => v === depth)
-        if (isAtDepth) {
-          depthMap.set(value, depth + 1)
-          openList.splice(j, 1)
-        }
-      }
-    }
-    ++depth
+  const place = (id: number | undefined) => {
+    if (id === undefined) throw new Error('Incomplete grid')
+    placed.add(id)
+    return id
   }
+  const nextUnplaced = (id: number, maxConnections = 4) =>
+    [...connections(id)].find((n) => !placed.has(n) && connections(n).size <= maxConnections)
 
-  const max = { id: -1, depth: -1 }
-  depthMap.entries().forEach(([id, depth]) => {
-    if (depth > max.depth) {
-      max.id = id
-      max.depth = depth
-    }
-  })
+  // Walk the outer edge from one corner to the next
+  let current = place([...grid.keys()].find(isCorner))
+  let row = [current]
+  do {
+    current = place(nextUnplaced(current, 3))
+    row.push(current)
+  } while (!isCorner(current))
 
-  return max.id
+  const layout = [row]
+  while (placed.size < grid.size) {
+    row = row.map((above) => place(nextUnplaced(above)))
+    layout.push(row)
+  }
+  return layout
 }
 
-export const part2 = (input: string) => {
-  return undefined
+export const part1 = (input: string) => {
+  const grid = parse(input)
+  const layout = toLayout(grid)
+  const midpoint = Math.floor(layout.length / 2)
+  return layout.at(midpoint)?.at(midpoint) ?? -1
+}
+
+type XY = { x: number; y: number }
+type Part2Options = {
+  map?: Record<number, XY>
+  id?: number
+}
+
+export const part2 = (input: string, options?: Part2Options) => {
+  const idToFind = options?.id ?? 2026
+  const map = options?.map ?? { 1: { x: 47, y: 30 }, 2: { x: 29, y: 59 }, 3: { x: 56, y: 35 } }
+
+  const grid = parse(input)
+  const layout = toLayout(grid)
+
+  return -1
 }

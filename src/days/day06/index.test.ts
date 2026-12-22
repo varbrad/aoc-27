@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { part1, part2 } from '.'
 
-const example = `1-2,6
+const example1 = `7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3`
+
+const example2 = `1-2,6
 2-1,3,7
 3-2,8,4
 4-3,9,5
@@ -29,10 +37,11 @@ const example = `1-2,6
 
 describe('day 06', () => {
   test('part 1', () => {
-    expect(part1(example)).toBe(13)
+    expect(part1(example1)).toBe(6)
+    expect(part1(example2)).toBe(13)
   })
 
   test.todo('part 2', () => {
-    expect(part2(example)).toBe(0)
+    expect(part2(example1)).toBe(0)
   })
 })
