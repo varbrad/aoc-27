@@ -41,7 +41,12 @@ describe('day 06', () => {
     expect(part1(example2)).toBe(13)
   })
 
-  test.todo('part 2', () => {
-    expect(part2(example1)).toBe(0)
+  test('part 2', () => {
+    expect(
+      part2(example1, {
+        id: 7,
+        map: { 1: { x: 11, y: 20 }, 2: { x: 10, y: 22 }, 3: { x: 12, y: 20 } },
+      }),
+    ).toBe('12,22')
   })
 })

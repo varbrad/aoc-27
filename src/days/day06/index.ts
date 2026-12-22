@@ -38,7 +38,6 @@ const toLayout = (grid: Grid): number[][] => {
   const nextUnplaced = (id: number, maxConnections = 4) =>
     [...connections(id)].find((n) => !placed.has(n) && connections(n).size <= maxConnections)
 
-  // Walk the outer edge from one corner to the next
   let current = place([...grid.keys()].find(isCorner))
   let row = [current]
   do {
@@ -67,6 +66,39 @@ type Part2Options = {
   id?: number
 }
 
+const transforms: ((p: XY) => XY)[] = [
+  ({ x, y }) => ({ x, y }),
+  ({ x, y }) => ({ x: -x, y }),
+  ({ x, y }) => ({ x, y: -y }),
+  ({ x, y }) => ({ x: -x, y: -y }),
+  ({ x, y }) => ({ x: y, y: x }),
+  ({ x, y }) => ({ x: -y, y: x }),
+  ({ x, y }) => ({ x: y, y: -x }),
+  ({ x, y }) => ({ x: -y, y: -x }),
+]
+const createLocator = (layout: number[][], known: Record<number, XY>) => {
+  const positions = new Map(layout.flatMap((row, y) => row.map((id, x) => [id, { x, y }] as const)))
+  const positionOf = (id: number) => {
+    const position = positions.get(id)
+    if (!position) throw new Error(`Unknown ID ${id}`)
+    return position
+  }
+
+  for (const transform of transforms) {
+    const [shift, ...others] = Object.entries(known).map(([id, target]) => {
+      const { x, y } = transform(positionOf(Number(id)))
+      return { x: target.x - x, y: target.y - y }
+    })
+    if (!shift || others.some((o) => o.x !== shift.x || o.y !== shift.y)) continue
+
+    return (id: number): XY => {
+      const { x, y } = transform(positionOf(id))
+      return { x: x + shift.x, y: y + shift.y }
+    }
+  }
+  throw new Error('No orientation fits the known positions')
+}
+
 export const part2 = (input: string, options?: Part2Options) => {
   const idToFind = options?.id ?? 2026
   const map = options?.map ?? { 1: { x: 47, y: 30 }, 2: { x: 29, y: 59 }, 3: { x: 56, y: 35 } }
@@ -74,5 +106,8 @@ export const part2 = (input: string, options?: Part2Options) => {
   const grid = parse(input)
   const layout = toLayout(grid)
 
-  return -1
+  const locate = createLocator(layout, map)
+  const { x, y } = locate(idToFind)
+
+  return `${x},${y}`
 }
