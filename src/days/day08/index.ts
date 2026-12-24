@@ -1,5 +1,3 @@
-import { lines } from '../../utils'
-
 type Input = { seed: string; start: number; length: number }
 
 const parse = (input: string): Input => {
@@ -16,27 +14,25 @@ const parse = (input: string): Input => {
   }
 }
 
-const solve = (input: Input, extension?: number) => {
-  let seed = input.seed
-  const start = input.start + (extension ?? 0)
-
-  let i = 1
-  while (seed.length <= start + input.length) {
-    // Get the substring from (i-1) to 2i - 1
-    const substr = seed
-      .slice(i - 1, 2 * i - 1)
-      .split('')
-      .reverse()
-      .join('')
-    // Append to the end of seed
-    seed = seed + substr
-    ++i
+const getCharacter = (seed: string, position: number) => {
+  let pos = position
+  while (pos >= seed.length) {
+    const lengthIn = pos - seed.length // How far into the string are we (unwinding per step)
+    const step = Math.floor((Math.sqrt(8 * lengthIn + 1) - 1) / 2) + 1 // What step did we come from
+    const offset = lengthIn - (step * (step - 1)) / 2 // Then amend by the offset
+    pos = 2 * step - 2 - offset // Fix the position and go again if we are still outside the seed
   }
+  // We are now at a pos "in" the seed, return it
+  return seed.charAt(pos)
+}
 
-  const password = seed.slice(start - 1, start + input.length - 1)
-  return password
+const solve = (input: Input, extension: number = 0) => {
+  let str = ''
+  for (let i = 0; i < input.length; ++i) {
+    str += getCharacter(input.seed, input.start + extension - 1 + i)
+  }
+  return str
 }
 
 export const part1 = (input: string) => solve(parse(input))
-export const part2 = (input: string) => solve(parse(input), 100_000_000)
-// export const part2 = (input: string) => solve(parse(input), 100_000_000_000_000)
+export const part2 = (input: string) => solve(parse(input), 100_000_000_000_000)

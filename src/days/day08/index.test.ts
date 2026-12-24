@@ -12,7 +12,7 @@ describe('day 08', () => {
     expect(part1(example)).toBe('dceacbed')
   })
 
-  test.todo('part 2', () => {
-    expect(part2(example)).toBe(0)
+  test('part 2', () => {
+    expect(part2(example)).toBe('edebcaac')
   })
 })
